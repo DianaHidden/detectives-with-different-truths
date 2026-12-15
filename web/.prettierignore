@@ -1,0 +1,11 @@
+.next
+node_modules
+public/assets
+src/chain/abi.ts
+package-lock.json
+next-env.d.ts
+test-results
+playwright-report
+src/chain/deployment.ts
+.next-test-*
+spikes-tmp

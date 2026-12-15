@@ -1,0 +1,19 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+dist/
+cache/
+artifacts/
+typechain-types/
+coverage/
+.DS_Store
+spikes/
+.vercel
+.env*
+
+# Recordings for the demo video and everything made from them: never committed.
+*.mov
+/*.mp4
+/video/

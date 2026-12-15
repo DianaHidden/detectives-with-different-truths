@@ -1,0 +1,31 @@
+{
+  "network": "sepolia",
+  "chainId": 11155111,
+  "contract": "DetectivesGame",
+  "address": "0xb81d21AAF6169C43880a8f4c2B5fCdd60f3cEB0d",
+  "deploymentTx": "0x5e68a80e1126ed3feef598c2a37da673f243f940221205e040aa1807d630ec6a",
+  "blockNumber": 12330338,
+  "deployedAt": "2026-12-13T17:00:37.576Z",
+  "abi": "DetectivesGame.abi.json",
+  "previous": [
+    {
+      "network": "sepolia",
+      "chainId": 11155111,
+      "contract": "DetectivesGame",
+      "address": "0xdCC73347A4bd30Cfb70a89BF4c3Bd28d042B5990",
+      "deploymentTx": "0xf4297beadb518cf5a80e32df2c0b18c17bb44488d8c857c50369e9751c61116b",
+      "blockNumber": 12329796,
+      "deployedAt": "2026-12-13T15:06:12.666Z",
+      "abi": "DetectivesGame.abi.json"
+    },
+    {
+      "network": "sepolia",
+      "chainId": 11155111,
+      "contract": "CaseAndClues",
+      "address": "0x73Ab403E3d9ECD40d545fFC47Fb0Be22336A7a51",
+      "deploymentTx": "0xb659783aeca2af41d39a10190df11ed475401663ca64b21d25fcf4f619c871e6",
+      "blockNumber": 12328902,
+      "deployedAt": "2026-12-13T11:57:49.393Z"
+    }
+  ]
+}

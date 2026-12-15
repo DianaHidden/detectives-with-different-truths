@@ -1,0 +1,17 @@
+# Only what the web build needs goes to Vercel: web/, assets/illustrations/, deployments/.
+.env
+.env.*
+**/.env
+**/.env.*
+!web/.env.example
+contracts/
+tools/
+docs/
+supabase/
+**/node_modules
+web/.next
+web/.next-*
+web/public/assets
+web/spikes-tmp
+web/test-results
+web/playwright-report

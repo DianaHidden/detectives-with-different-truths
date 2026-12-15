@@ -1,0 +1,208 @@
+/* Allo and Allo Display (SIL Open Font License, public/fonts/OFL.txt): the owner's typefaces, design 09. */
+@font-face {
+  font-family: "Allo";
+  src: url("/fonts/Allo-Regular-Friendly.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Allo";
+  src: url("/fonts/Allo-Medium-Friendly.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Allo";
+  src: url("/fonts/Allo-SemiBold-Friendly.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Allo";
+  src: url("/fonts/Allo-Bold-Friendly.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Allo Display";
+  src: url("/fonts/AlloDisplay-Regular-Friendly.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Allo Display";
+  src: url("/fonts/AlloDisplay-Medium-Friendly.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Allo Display";
+  src: url("/fonts/AlloDisplay-SemiBold-Friendly.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Allo Display";
+  src: url("/fonts/AlloDisplay-Bold-Friendly.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* Design tokens from DESIGN.md: a fully white site, near-black text, one coral accent. */
+:root {
+  --bg: #ffffff;
+  --ink: #1d1b1a;
+  --ink-soft: #57524f; /* secondary text, 7.6:1 on white */
+  --line: #ece7e4;
+  --coral: #f45c54; /* large headings, icons, borders only (3.2:1 with white) */
+  --coral-strong: #c84b44; /* filled buttons and small accent text (4.6:1) */
+  --coral-wash: #fff3f2;
+  --ok: #2f6b3a;
+  --radius: 16px;
+  --shadow: 0 1px 2px rgba(29, 27, 26, 0.06), 0 6px 24px rgba(29, 27, 26, 0.06);
+  --font: "Allo", ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display: "Allo Display", "Allo", system-ui, sans-serif;
+  /* design 09: landing, navigation and dialogs */
+  --d-ink: #171720;
+  --d-dim: #646369;
+  --d-line: #eae9ec;
+  --d-accent: #c84b44;
+  --d-accent-hover: #b43d37;
+  --d-deep: #ab3934;
+  --d-pale: #fff0eb;
+  --d-paper: #f7f7f8;
+  --d-night: #15151f;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --timing: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  line-height: 1.15;
+  margin: 0 0 0.5em;
+}
+
+h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  color: var(--coral);
+}
+
+h2 {
+  font-size: 1.5rem;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+a {
+  color: var(--coral-strong);
+}
+
+code {
+  font-size: 0.9em;
+  background: var(--coral-wash);
+  padding: 0.1em 0.35em;
+  border-radius: 6px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--coral-strong);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 20px 64px;
+}
+
+.narrow {
+  max-width: 640px;
+}
+
+.muted {
+  color: var(--ink-soft);
+}
+
+.accent-text {
+  color: var(--coral-strong);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.boot {
+  min-height: 100vh;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: var(--coral-strong);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cta:hover {
+  background: #b5413b;
+}
+
+/* Pages that stand on their own (the waiting room) hide the navigation island. */
+.no-site-nav [data-site-nav] {
+  display: none;
+}
+.no-site-nav body {
+  overflow-x: clip;
+}

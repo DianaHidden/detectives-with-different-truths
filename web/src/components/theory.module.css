@@ -1,0 +1,324 @@
+/* "Your theory": the brief with three slots, and its editor / review dialog. */
+.panel {
+  border: 1px solid var(--d-line);
+  border-radius: 20px;
+  padding: 22px;
+  background: #fff;
+  font-family: var(--font);
+  color: var(--d-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.panel h2 {
+  font-size: 24px;
+  margin: 0;
+  color: var(--d-ink);
+}
+.panel h3 {
+  font-size: 17px;
+  margin: 6px 0 0;
+}
+.panel p {
+  margin: 0;
+}
+.panel > :empty {
+  display: none;
+}
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-variant-numeric: tabular-nums;
+}
+.meta {
+  color: var(--d-dim);
+  font-size: 15px;
+}
+.theory {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--d-paper);
+  border-radius: 18px;
+  padding: 16px;
+}
+.brief {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.brief h3 {
+  font: 600 20px var(--display);
+  letter-spacing: -0.02em;
+  margin: 0 0 2px;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+  display: block;
+}
+.small {
+  display: block;
+  font-size: 13px;
+  color: var(--d-dim);
+  margin: 0;
+}
+.slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.slot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 8px 12px;
+  border: 1px solid var(--d-line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--d-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 140ms var(--ease),
+    border-color 150ms ease;
+}
+.slot b {
+  display: block;
+  font-weight: 600;
+}
+/* By the panel's own width: beside an open chat the slots stack before the window is narrow. */
+@container (max-width: 560px) {
+  .slots {
+    grid-template-columns: 1fr;
+  }
+  .slot {
+    min-height: 60px;
+  }
+}
+.slot img,
+.plus {
+  flex: none;
+  width: 46px;
+  height: 48px;
+  object-fit: contain;
+}
+.plus {
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--d-paper);
+  color: var(--d-dim);
+  font-size: 22px;
+}
+.slot:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.actions,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.actions .small {
+  margin-right: auto;
+}
+.btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 22px;
+  background: #ececee;
+  color: var(--d-ink);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    transform 140ms var(--ease),
+    background-color 150ms ease;
+}
+.primary {
+  background: var(--d-accent);
+  color: #fff;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.btn:not(:disabled):active,
+.slot:not(:disabled):active {
+  transform: scale(0.97);
+}
+.btn:focus-visible,
+.slot:focus-visible {
+  outline: 3px solid var(--d-deep);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled):hover {
+    background: #e2e2e5;
+  }
+  .primary:not(:disabled):hover {
+    background: var(--d-accent-hover);
+  }
+  .slot:not(:disabled):hover {
+    border-color: #cfcdd3;
+  }
+}
+
+.dialog {
+  width: min(600px, calc(100% - 20px));
+  max-height: 92dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 26px;
+  color: var(--d-ink);
+  font-family: var(--font);
+  box-shadow: 0 24px 90px #3322152b;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.dialog::backdrop {
+  background: #261c1554;
+  backdrop-filter: blur(5px);
+}
+.dialog[open] {
+  animation: pop 200ms var(--ease);
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 24px 0;
+}
+.box > :last-child {
+  margin-bottom: 24px;
+}
+.box p {
+  margin: 0;
+  color: var(--d-dim);
+}
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.head h2 {
+  font: 600 26px var(--display);
+  letter-spacing: -0.026em;
+  margin: 0;
+  outline: 0;
+}
+.head .small {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sticky {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 -24px 0 !important;
+  padding: 12px 24px 20px;
+  background: #fff;
+  border-top: 1px solid var(--d-line);
+}
+.summary {
+  font-weight: 600;
+  color: var(--d-ink) !important;
+}
+.row .primary {
+  flex: 1;
+}
+.preview {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.preview figure {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 12px 8px;
+  border-radius: 16px;
+  background: var(--d-paper);
+  text-align: center;
+}
+.preview img {
+  width: 100%;
+  height: 104px;
+  object-fit: contain;
+  margin-bottom: 6px;
+}
+.preview figcaption {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.history {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--d-dim);
+  font-size: 15px;
+}
+@media (max-width: 620px) {
+  .slots {
+    grid-template-columns: 1fr;
+  }
+  .slot {
+    min-height: 60px;
+  }
+  .actions .btn {
+    flex: 1;
+  }
+  .actions .small {
+    flex-basis: 100%;
+  }
+  .preview img {
+    height: 76px;
+  }
+  .box {
+    padding: 20px 16px 0;
+  }
+  .box fieldset label {
+    font-size: 12.5px;
+    padding: 6px 2px;
+    overflow-wrap: anywhere;
+  }
+  .sticky {
+    margin: 0 -16px 0 !important;
+    padding: 12px 16px 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open] {
+    animation: none;
+  }
+  .btn,
+  .slot {
+    transition: none;
+  }
+  .btn:not(:disabled):active,
+  .slot:not(:disabled):active {
+    transform: none;
+  }
+}

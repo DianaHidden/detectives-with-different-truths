@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "exclude": [
+    "node_modules",
+    "tests",
+    "scripts",
+    "spikes-tmp",
+    "test-results",
+    "*.config.mts",
+    "playwright.config.ts",
+    "vitest.config.ts"
+  ]
+}

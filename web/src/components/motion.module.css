@@ -1,0 +1,209 @@
+/* Spec 004 motion. Every animation has a reduced-motion fallback at the end of this file. */
+
+.verdict {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+}
+
+.pose {
+  width: 120px;
+  height: auto;
+  animation: pop-in 360ms ease-out both;
+}
+
+.stamp {
+  position: absolute;
+  top: 38%;
+  padding: 4px 14px;
+  border: 4px solid currentColor;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 1.2rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.85);
+  animation: stamp 420ms cubic-bezier(0.2, 1.6, 0.4, 1) 180ms both;
+}
+
+.correct {
+  color: #1f7a4d;
+}
+.wrong {
+  color: var(--coral-strong);
+}
+.none,
+.annulled {
+  color: #555;
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(2.4) rotate(-18deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(-8deg);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Star Chest at victory: closed, then open with confetti. */
+.chest {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  margin: 0 auto;
+}
+.chest img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.chestClosed {
+  animation: chest-close 900ms ease-in forwards;
+}
+.chestOpen {
+  opacity: 0;
+  animation: chest-open 500ms ease-out 800ms forwards;
+}
+.confetti {
+  opacity: 0;
+  animation: confetti 1200ms ease-out 1000ms forwards;
+}
+@keyframes chest-close {
+  0%,
+  60% {
+    opacity: 1;
+    transform: none;
+  }
+  70% {
+    transform: rotate(-4deg);
+  }
+  80% {
+    transform: rotate(4deg);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes chest-open {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes confetti {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.8);
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Timer ring */
+.ring {
+  width: 48px;
+  height: 48px;
+  transform: rotate(-90deg);
+}
+.ringTrack {
+  stroke: var(--line);
+}
+.ringLeft {
+  stroke: var(--coral-strong);
+  transition: stroke-dashoffset 1s linear;
+}
+
+/* Idle motion on suspects in the picker */
+.idle {
+  animation: idle 3.6s ease-in-out infinite;
+  animation-delay: var(--idle-delay, 0s);
+}
+@keyframes idle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px) rotate(-1deg);
+  }
+}
+
+/* Rooms as 4:3 dioramas */
+.diorama {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  object-fit: contain;
+}
+.backdrop {
+  position: relative;
+  overflow: hidden;
+}
+.backdropImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.14;
+  pointer-events: none;
+}
+.backdrop > :not(.backdropImage) {
+  position: relative;
+}
+
+/* Reduced motion: no movement, only fades or the end state (spec 004 req. 4). */
+@media (prefers-reduced-motion: reduce) {
+  .stamp {
+    animation: fade 200ms ease both;
+    transform: rotate(-8deg);
+  }
+  .pose,
+  .chestOpen,
+  .confetti {
+    animation: fade 200ms ease forwards;
+  }
+  .chestClosed {
+    display: none;
+  }
+  .idle {
+    animation: none;
+  }
+  .ringLeft {
+    transition: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,44 @@
+.seats {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.seat {
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+
+.seat img {
+  width: 100%;
+  height: auto;
+  max-width: 120px;
+}
+
+.empty img {
+  opacity: 0.25;
+}
+
+.notice {
+  border: 2px solid var(--coral);
+  border-radius: var(--radius);
+  padding: 16px;
+  background: var(--coral-wash);
+}
+
+.unknown {
+  width: 90px !important;
+  height: 120px !important;
+  object-fit: contain;
+  padding: 15px 0;
+}
+
+.mine {
+  border: 2px solid var(--coral);
+  background: var(--coral-wash);
+}

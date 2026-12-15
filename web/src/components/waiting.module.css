@@ -1,0 +1,396 @@
+/* Waiting room, "Round table" direction: the landing's composition without the nav. */
+.page {
+  font-family: var(--font);
+  color: var(--d-ink);
+  /* full-bleed inside the centred page container */
+  width: 100vw;
+  margin: -24px 0 -64px calc(50% - 50vw);
+}
+.hero {
+  text-align: center;
+  padding: 64px 20px 0;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  border-radius: 30px;
+  padding: 0 13px 0 6px;
+  font-size: 14px;
+  font-weight: 500;
+  background: var(--d-pale);
+  color: var(--d-deep);
+}
+.pill b {
+  border-radius: 20px;
+  font-size: 12px;
+  line-height: 21px;
+  padding: 0 8px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--d-accent);
+}
+.title {
+  font-family: var(--display);
+  font-size: clamp(40px, 4.4vw, 62px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--d-ink);
+  margin: 18px 0 0;
+}
+.lead {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 500;
+  color: #66656a;
+  max-width: 440px;
+  margin: 14px auto 0;
+  text-wrap: balance;
+}
+.ring {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(18px, 5vw, 56px);
+  margin: 44px 0 0;
+  height: 150px;
+}
+.chair {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  order: var(--order);
+}
+.chair small {
+  display: block;
+  font-weight: 400;
+  color: var(--d-dim);
+  font-size: 13px;
+}
+.center {
+  transform: translateY(-34px);
+}
+.portrait {
+  flex: none;
+  display: block;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #ffe8dd;
+  box-shadow:
+    0 0 0 4px #fff,
+    0 0 0 6px #d9d6dd;
+  animation: pop 0.26s var(--ease) both;
+}
+.center .portrait {
+  box-shadow:
+    0 0 0 4px #fff,
+    0 0 0 6px var(--d-accent);
+}
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+  transform: scale(1.72);
+  transform-origin: 50% 17%;
+}
+.seat1 {
+  background: #f9eac5;
+}
+.seat2 {
+  background: #e0eeed;
+}
+.small {
+  width: 44px;
+  height: 44px;
+  box-shadow: none;
+  animation: none;
+}
+.hole {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: 2px dashed #d5d3d9;
+  display: grid;
+  place-items: center;
+  animation: breathe 2.4s ease-in-out infinite;
+}
+.hole img {
+  width: 38px;
+  height: auto;
+  opacity: 0.75;
+}
+.chair small.seated,
+.who small.seated {
+  color: var(--ok);
+  font-weight: 600;
+}
+@keyframes breathe {
+  50% {
+    border-color: var(--d-accent);
+    transform: scale(1.03);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+.floor {
+  position: relative;
+  margin-top: 14px;
+  padding: 0 24px 72px;
+  background: #ffe8dd url("/media/peach-plane.jpg") center / cover;
+}
+.notch {
+  position: relative;
+  width: fit-content;
+  margin: 0 auto;
+  background: #fff;
+  padding: 2px 18px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--d-dim);
+}
+.notch::before,
+.notch::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 62px;
+  height: 52px;
+  right: calc(100% - 1px);
+  background: url("data:image/svg+xml,%3Csvg width='62' height='52' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0 Q24 0 30 25 T62 52 V0Z' fill='white'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}
+.notch::after {
+  right: auto;
+  left: calc(100% - 1px);
+  transform: scaleX(-1);
+}
+.window {
+  max-width: 720px;
+  margin: 52px auto 0;
+  background: #fff;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow:
+    0 1px 3px #5939411a,
+    0 12px 32px #41243018,
+    0 26px 55px #43334018;
+}
+.invite {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--d-line);
+  flex-wrap: wrap;
+}
+.who {
+  flex: 1 1 150px;
+  min-width: 0;
+  font-weight: 600;
+}
+.who small {
+  display: block;
+  font-weight: 400;
+  color: var(--d-dim);
+  font-size: 14px;
+}
+.act {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.notice {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--d-line);
+}
+.notice:not(:has(p, [role="status"], section, [aria-busy])) {
+  display: none;
+}
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 24px;
+  font-size: 14px;
+  color: var(--d-dim);
+  flex-wrap: wrap;
+  min-height: 64px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 20px;
+  background: #f3f3f4;
+  color: #45454b;
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--timing),
+    transform var(--timing);
+}
+.btn svg {
+  width: 17px;
+  height: 17px;
+}
+.primary {
+  background: var(--d-accent);
+  color: #fff;
+}
+.flat {
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--d-dim);
+  font-weight: 500;
+  min-height: 44px;
+  padding: 0 6px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--timing);
+}
+.btn:active,
+.flat:active {
+  transform: scale(0.98);
+}
+.btn:disabled,
+.flat:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.btn:focus-visible,
+.flat:focus-visible {
+  outline: 3px solid var(--d-deep);
+  outline-offset: 3px;
+}
+.dialog {
+  border: 0;
+  border-radius: 26px;
+  padding: 26px 28px;
+  width: min(400px, calc(100% - 28px));
+  color: var(--d-ink);
+  font-family: var(--font);
+  box-shadow: 0 24px 90px #3322152b;
+}
+.dialog::backdrop {
+  background: #261c1554;
+  backdrop-filter: blur(5px);
+}
+.dialog[open] {
+  animation: pop 0.2s var(--ease);
+}
+.dialog h2 {
+  font-family: var(--display);
+  font-size: 28px;
+  letter-spacing: -0.026em;
+  margin: 0;
+}
+.dialog p {
+  color: var(--d-dim);
+  margin: 10px 0 0;
+}
+.dialogRow {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    background: #eaeaec;
+  }
+  .primary:hover {
+    background: var(--d-accent-hover);
+  }
+  .flat:hover {
+    color: var(--d-deep);
+  }
+}
+@media (max-width: 760px) {
+  .floor {
+    background-image: url("/media/peach-plane-mobile.jpg");
+  }
+}
+@media (max-width: 580px) {
+  .hero {
+    padding-top: 44px;
+  }
+  .floor {
+    padding: 0 13px 48px;
+  }
+  .invite,
+  .notice {
+    padding: 16px;
+  }
+  .ring .portrait,
+  .hole {
+    width: 72px;
+    height: 72px;
+  }
+  .act {
+    width: 100%;
+  }
+  .act .btn {
+    flex: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portrait,
+  .hole,
+  .dialog[open] {
+    animation: none !important;
+  }
+  .btn,
+  .flat {
+    transition: none !important;
+  }
+  .btn:active,
+  .flat:active {
+    transform: none;
+  }
+}
+.act {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.linkField {
+  flex: 1 1 100%;
+  min-width: 0;
+  height: 44px;
+  border: 1px solid var(--d-line);
+  border-radius: 14px;
+  background: var(--d-paper);
+  padding: 0 14px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--d-ink);
+}
+.linkField:focus-visible {
+  outline: 2px solid var(--d-deep);
+  outline-offset: 2px;
+}
+.manual {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 14px;
+  color: var(--d-deep);
+}

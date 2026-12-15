@@ -1,0 +1,268 @@
+/* Clue cards, "Sealed" direction (owner 2026-12-15): flip a sealed card open, then mark what you believe. */
+.deck {
+  container-type: inline-size;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  perspective: 1400px;
+  /* the entrance is on the grid: an animated card would flatten its own 3D flip */
+  animation: deal 300ms var(--ease) backwards;
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+.foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--d-dim);
+}
+.foot button {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  color: var(--d-deep);
+  min-height: 40px;
+  cursor: pointer;
+}
+/* Both faces share one grid cell, so the card is as tall as its longer face: a long story is never cut off. */
+.flip {
+  display: grid;
+  min-height: 310px;
+  transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(0.77, 0, 0.175, 1);
+  border-radius: 20px;
+}
+.open {
+  transform: rotateY(180deg);
+}
+.back,
+.front {
+  grid-area: 1 / 1;
+  min-width: 0;
+  border-radius: 20px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.back {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 10px;
+  width: 100%;
+  font: inherit;
+  color: var(--d-ink);
+  background: #fdf6f2;
+  border: 1px dashed #e4c9bf;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ease),
+    background-color 160ms ease;
+}
+.back:active {
+  transform: scale(0.98);
+}
+.back img {
+  width: 74px;
+  height: 74px;
+  object-fit: contain;
+}
+.back span {
+  font-weight: 600;
+  color: var(--d-deep);
+}
+.back small {
+  color: var(--d-dim);
+  font-size: 13px;
+}
+.back:focus-visible,
+.marks button:focus-visible,
+.foot button:focus-visible {
+  outline: 3px solid var(--d-deep);
+  outline-offset: 3px;
+}
+.front {
+  transform: rotateY(180deg);
+  background: #fff;
+  border: 1px solid var(--d-line);
+  box-shadow: 0 2px 0 #eeeae8;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: minmax(84px, 30%) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 14px;
+  transition: border-color 200ms ease;
+}
+.pair {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 14px;
+  padding: 8px;
+  min-height: 0;
+}
+.candidate {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.candidate i {
+  font-style: normal;
+  font-size: 13px;
+  color: var(--d-dim);
+}
+.candidate img {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: 112px;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.suspect {
+  background: #ffe8dd;
+}
+.tool {
+  background: #f9eac5;
+}
+.room {
+  background: #e0eeed;
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.kind {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #5d5a55;
+}
+.title {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.026em;
+  margin: 0;
+  color: var(--d-ink);
+}
+.story {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #4a4950;
+  text-wrap: pretty;
+}
+.names {
+  margin: 0;
+  font-weight: 600;
+  font-size: 15px;
+}
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+.marks button {
+  border: 0;
+  min-height: 36px;
+  padding: 0 11px;
+  white-space: nowrap;
+  border-radius: 18px;
+  background: var(--d-paper);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--d-dim);
+  cursor: pointer;
+  transition:
+    transform 140ms var(--ease),
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.marks button:active {
+  transform: scale(0.96);
+}
+.marks button[aria-pressed="true"][data-mark="trust"] {
+  background: #e3f1e6;
+  color: #2f6b3a;
+}
+.marks button[aria-pressed="true"][data-mark="doubt"] {
+  background: var(--d-pale);
+  color: var(--d-deep);
+}
+.doubted .front {
+  border-color: #e9b9b2;
+}
+.stamp {
+  position: absolute;
+  left: 20px;
+  top: 20px;
+  background: #fffc;
+  font: 600 13px var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--d-deep);
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  padding: 2px 8px;
+  transform: rotate(8deg) scale(0.9);
+  opacity: 0;
+  transition:
+    opacity 160ms ease,
+    transform 200ms var(--ease);
+}
+.doubted .stamp {
+  opacity: 1;
+  transform: rotate(8deg) scale(1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .back:hover {
+    background: #fff0eb;
+  }
+}
+/* By the room the cards really have (the chat may be open beside them), not by the window. */
+@container (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .flip {
+    min-height: 300px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flip {
+    transition: none;
+  }
+  .grid {
+    animation: none;
+  }
+  .back,
+  .stamp,
+  .marks button {
+    transition: none;
+  }
+  .back:active,
+  .marks button:active {
+    transform: none;
+  }
+}
