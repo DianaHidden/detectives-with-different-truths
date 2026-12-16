@@ -8,6 +8,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { useDialogs } from "@/components/site/dialogs";
 
 import styles from "./landing.module.css";
+import { Replay } from "./Replay";
+import { Sealing } from "./Sealing";
+import { Seats } from "./Seats";
 
 const ITEMS = [
   { id: "hat", cls: styles.wide },
@@ -37,7 +40,6 @@ function useReducedMotion(): boolean {
 export function Landing() {
   const dialogs = useDialogs();
   const reduced = useReducedMotion();
-  const [paused, setPaused] = useState(false);
   const trail = useRef<HTMLDivElement>(null);
   const tablist = useRef<HTMLDivElement>(null);
 
@@ -79,7 +81,7 @@ export function Landing() {
             Create Table
           </button>
         </div>
-        <div className={`${styles.trail} ${paused ? styles.paused : ""}`} ref={trail} aria-hidden="true">
+        <div className={styles.trail} ref={trail} aria-hidden="true">
           {ITEMS.map((item, i) => {
             // Six slots on the upper half of the ellipse, two offstage between passes; a new item every 3.3 s.
             const slot = (5.5 - i + ITEMS.length) % ITEMS.length;
@@ -100,22 +102,12 @@ export function Landing() {
           })}
         </div>
       </section>
-      <Tour tablist={tablist} paused={paused} setPaused={setPaused} reduced={reduced} />
+      <Tour tablist={tablist} reduced={reduced} />
     </main>
   );
 }
 
-function Tour({
-  tablist,
-  paused,
-  setPaused,
-  reduced,
-}: {
-  tablist: React.RefObject<HTMLDivElement | null>;
-  paused: boolean;
-  setPaused: (p: boolean) => void;
-  reduced: boolean;
-}) {
+function Tour({ tablist, reduced }: { tablist: React.RefObject<HTMLDivElement | null>; reduced: boolean }) {
   const [active, setActive] = useState(0);
   const [ready, setReady] = useState(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -166,7 +158,8 @@ function Tour({
     if (focus) tabs.current[i]?.focus({ preventScroll: true });
   };
 
-  // The moving background: plays only on screen, in a visible tab, without reduced motion and when not paused.
+  // The moving background: plays only on screen, in a visible tab and without reduced motion. There is no pause
+  // control (owner, 2026-12-16): the motion always runs unless the system asks for less.
   useEffect(() => {
     const v = video.current;
     const s = section.current;
@@ -184,18 +177,17 @@ function Tour({
         setVideoOn(false);
         return;
       }
-      if (paused || document.hidden || !visible) {
+      if (document.hidden || !visible) {
         v.pause();
         return;
       }
       if (v.getAttribute("src") !== file) v.src = file;
       v.muted = true;
-      v.play().catch((e: unknown) => {
-        if (e instanceof Error && e.name === "NotAllowedError") setPaused(true);
-      });
+      // a browser that refuses to autoplay simply leaves the still picture in place
+      v.play().catch(() => undefined);
     };
-    const io = new IntersectionObserver(([entry]) => {
-      visible = entry?.isIntersecting ?? false;
+    const io = new IntersectionObserver((entries) => {
+      visible = entries.at(-1)?.isIntersecting ?? false; // the newest entry of a batch is the current state
       sync();
     });
     io.observe(s);
@@ -207,7 +199,7 @@ function Tour({
       document.removeEventListener("visibilitychange", sync);
       narrow.removeEventListener("change", sync);
     };
-  }, [paused, reduced, setPaused]);
+  }, [reduced]);
 
   return (
     <section id="tour" className={styles.tour} aria-label="Game preview" ref={section}>
@@ -259,7 +251,7 @@ function Tour({
         <div className={styles.previewHead}>
           <span className={styles.brand}>
             <Image src="/assets/logo-mark.png" alt="" width={36} height={36} />
-            Detectives
+            Whodunit
           </span>
           <div className={styles.people} aria-label="Lea, Max and Kai">
             <Face id="lea" />
@@ -272,23 +264,7 @@ function Tour({
           </span>
         </div>
         <div id="tour-screen" role="tabpanel" aria-labelledby={`tour-tab-${active}`} ref={screen}>
-          {active === 0 ? <SampleTable /> : active === 1 ? <SampleInvites /> : <SampleTheory />}
-        </div>
-        <div className={styles.bar}>
-          <span>Sample game</span>
-          {reduced ? null : (
-            <button
-              type="button"
-              className={styles.motion}
-              aria-label={paused ? "Play animations" : "Pause animations"}
-              title={paused ? "Play animations" : "Pause animations"}
-              onClick={() => setPaused(!paused)}
-            >
-              <svg viewBox="0 0 20 20" aria-hidden="true">
-                <path d={paused ? "M5 2l12 8-12 8z" : "M4 3h4v14H4zm8 0h4v14h-4z"} />
-              </svg>
-            </button>
-          )}
+          {active === 0 ? <Replay /> : active === 1 ? <Seats /> : <Sealing />}
         </div>
       </div>
     </section>
@@ -300,65 +276,5 @@ function Face({ id }: { id: "lea" | "max" | "kai" }) {
     <span className={`${styles.portrait} ${id === "max" ? styles.max : id === "kai" ? styles.kai : ""}`}>
       <Image src={`/assets/detective-${id}.png`} alt="" width={34} height={45} />
     </span>
-  );
-}
-
-// What the three say at the table, stuck around the picture like notes (owner, 2026-12-15): no moving chat here.
-const SAID = [
-  "I have either the ladder or the rope.",
-  "Does anyone have a clue about Rose?",
-  "She’s on two of my cards.",
-  "What about the room?",
-] as const;
-
-function SampleTable() {
-  return (
-    <div className={styles.scene}>
-      <h2 className="visually-hidden">Three detectives talk a case through at one table</h2>
-      <Image
-        className={styles.sceneArt}
-        src="/assets/scene-hero.png"
-        alt="Three detectives around a table with a case folder and a magnifier."
-        width={993}
-        height={720}
-        sizes="(max-width: 640px) 90vw, 520px"
-      />
-      <ul className={styles.said}>
-        {SAID.map((text) => (
-          <li key={text}>{text}</li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function SampleInvites() {
-  return (
-    <div className={styles.example}>
-      <Image src="/assets/scene-waiting.png" alt="Detectives waiting for the game to begin." width={650} height={450} />
-      <h2>One link for each friend</h2>
-      <p>Invite two friends to your private table. The game starts when all three of you have taken a seat.</p>
-    </div>
-  );
-}
-
-function SampleTheory() {
-  return (
-    <div className={styles.example}>
-      <h2>Who, with what, and where?</h2>
-      <div className={styles.theory}>
-        {[
-          ["suspect-rose", "Rose"],
-          ["tool-ladder", "Ladder"],
-          ["room-library", "Library"],
-        ].map(([id, label]) => (
-          <figure key={id}>
-            <Image src={`/assets/${id}.png`} alt="" width={200} height={145} />
-            <figcaption>{label}</figcaption>
-          </figure>
-        ))}
-      </div>
-      <p>Check your theory before you accuse. In Competition, one wrong guess puts you out of the game.</p>
-    </div>
   );
 }

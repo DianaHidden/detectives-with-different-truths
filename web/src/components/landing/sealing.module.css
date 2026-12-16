@@ -1,0 +1,203 @@
+/* The "Your theory" sample: pick, seal, check. The strip, dots and stamp come from replay.module.css. */
+.sealing {
+  padding: 34px 20px 24px;
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  text-align: center;
+}
+.sealing h2 {
+  margin: 0;
+  font-size: 30px;
+  text-wrap: balance;
+}
+.stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  width: min(560px, 100%);
+  margin-top: 6px;
+}
+.card {
+  flex: 1 1 0;
+  max-width: 176px;
+  min-width: 0;
+  aspect-ratio: 176 / 214;
+  perspective: 900px;
+  opacity: 0;
+  transform: translateY(14px) scale(0.96);
+  transition:
+    opacity 200ms ease-out,
+    transform 200ms ease-out;
+}
+.card.on {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 280ms ease-out calc(var(--i) * 160ms),
+    transform 400ms var(--ease) calc(var(--i) * 160ms);
+}
+/* the three slip together, toward the middle, as the envelope closes over them */
+.card.on.away {
+  opacity: 0;
+  transform: translateX(calc((1 - var(--i)) * 70%)) scale(0.6) rotate(calc((var(--i) - 1) * 8deg));
+  transition:
+    opacity 300ms ease-out 260ms,
+    transform 520ms var(--ease);
+}
+.turn {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 520ms var(--ease) calc(var(--i) * 180ms);
+}
+.shut .turn {
+  transform: rotateY(180deg);
+}
+.face,
+.back {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 8px 12px;
+}
+.face small {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--d-dim);
+}
+.face b {
+  font: 600 20px/1.2 var(--display);
+  letter-spacing: -0.02em;
+}
+.shot {
+  position: relative;
+  flex: 1;
+  width: 100%;
+}
+.shot img {
+  position: absolute;
+  inset: 6% 8%;
+  width: 84%;
+  height: 88%;
+  object-fit: contain;
+}
+.back {
+  transform: rotateY(180deg);
+  background: var(--d-pale) url("/assets/card-back.png") center / auto 112% no-repeat;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 12px;
+}
+.back i {
+  font-style: normal;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #fff;
+  border-radius: 10px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--d-deep);
+}
+.back img {
+  width: 14px;
+  height: 14px;
+}
+.envelope {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(250px, 62%);
+  height: fit-content;
+  opacity: 0;
+  transform: translateY(16px) scale(0.9);
+  transition:
+    opacity 180ms ease-out,
+    transform 180ms ease-out;
+}
+.envelope.on {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms ease-out 240ms,
+    transform 480ms var(--ease) 240ms;
+}
+.envelope img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* the verdict lands on the envelope's upper corner */
+.verdict {
+  position: absolute;
+  left: calc(50% + min(70px, 17%));
+  top: 6%;
+}
+
+@media (max-width: 600px) {
+  .sealing {
+    padding: 28px 12px 20px;
+    gap: 16px;
+  }
+  .sealing h2 {
+    font-size: 25px;
+  }
+  .stage {
+    gap: 8px;
+  }
+  /* the sentence wraps here: keep its room, so the dots never jump between steps */
+  .caption {
+    min-height: 74px;
+  }
+  .verdict {
+    left: auto;
+    right: 6px;
+  }
+  .face,
+  .back {
+    border-radius: 16px;
+  }
+  .face {
+    padding: 10px 4px 8px;
+  }
+  .face small {
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+  }
+  .face b {
+    font-size: 16px;
+  }
+  .back i {
+    font-size: 11px;
+    padding: 3px 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card.on,
+  .card.on.away,
+  .turn,
+  .envelope,
+  .envelope.on {
+    transition: none;
+  }
+}
+@media (max-width: 360px) {
+  .caption {
+    min-height: 122px;
+  }
+}

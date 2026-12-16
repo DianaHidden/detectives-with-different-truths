@@ -8,6 +8,7 @@ import { StubStore } from "@/chain/stub/store";
 import { WaitingRoom } from "@/components/WaitingRoom";
 import { Mode } from "@/game/constants";
 import { Landing } from "@/components/landing/Landing";
+import { SiteNav } from "@/components/site/SiteNav";
 
 import { makeTable, renderWith, stubServices } from "../helpers/services";
 
@@ -37,6 +38,47 @@ window.matchMedia ??= ((q: string) => ({
 })) as unknown as typeof window.matchMedia;
 
 describe("landing (design 09)", () => {
+  it("shows a table filling up in four steps on the Invitations tab", async () => {
+    renderWith(stubServices(new StubStore(), null), <Landing />);
+    await userEvent.click(screen.getByRole("tab", { name: "Invitations" }));
+    expect(screen.getByRole("heading", { name: "One link for each friend" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /^Step \d of 4: / }).map((b) => b.getAttribute("aria-label"))).toEqual(
+      ["Step 1 of 4: Create", "Step 2 of 4: Invite", "Step 3 of 4: Join", "Step 4 of 4: Start"],
+    );
+  });
+
+  it("shows a guess being picked, sealed and checked on the Your theory tab", async () => {
+    renderWith(stubServices(new StubStore(), null), <Landing />);
+    await userEvent.click(screen.getByRole("tab", { name: "Your theory" }));
+    expect(screen.getByRole("heading", { name: "Who, with what, and where?" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /^Step \d of 3: / }).map((b) => b.getAttribute("aria-label"))).toEqual(
+      ["Step 1 of 3: Pick", "Step 2 of 3: Seal", "Step 3 of 3: Check"],
+    );
+  });
+
+  it("shows a sample game in five steps, with no pause control", () => {
+    renderWith(stubServices(new StubStore(), null), <Landing />);
+    expect(screen.getByRole("heading", { name: "A sample game in five steps" })).toBeInTheDocument();
+    const steps = screen.getAllByRole("button", { name: /^Step \d of 5: / });
+    expect(steps.map((b) => b.getAttribute("aria-label"))).toEqual([
+      "Step 1 of 5: Deal",
+      "Step 2 of 5: Compare",
+      "Step 3 of 5: Doubt",
+      "Step 4 of 5: Accuse",
+      "Step 5 of 5: Reveal",
+    ]);
+    expect(steps[0]).toHaveAttribute("aria-current", "step");
+    expect(screen.queryByRole("button", { name: /animations/i })).not.toBeInTheDocument();
+  });
+
+  it("names the product in the navigation and sends How to play to the full rules", () => {
+    renderWith(stubServices(new StubStore(), null), <SiteNav />);
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    expect(nav).toHaveTextContent("Whodunit");
+    expect(screen.getByRole("link", { name: "How to play" })).toHaveAttribute("href", "/how-to-play");
+    expect(nav.querySelectorAll("a, button")).toHaveLength(3); // the name, the rules, Log in: no invites entry
+  });
+
   it("has one Create Table call, a short intro and the sample tabs", () => {
     renderWith(stubServices(new StubStore(), null), <Landing />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Detectives with different truths");

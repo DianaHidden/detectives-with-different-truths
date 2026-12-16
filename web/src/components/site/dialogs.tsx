@@ -13,6 +13,7 @@ import { Mode, TIMER } from "@/game/constants";
 import { newInviteKey } from "@/game/invite";
 import { rememberInvite } from "@/game/invite-memory";
 
+import { HowToPlayGuide } from "../HowToPlayGuide";
 import { Icon } from "./icons";
 import styles from "./site.module.css";
 
@@ -26,12 +27,10 @@ type View =
   | { k: "signedIn" }
   | { k: "account" }
   | { k: "setup" }
-  | { k: "rules" }
-  | { k: "invite" };
+  | { k: "rules" };
 
 export interface Dialogs {
   rules(): void;
-  invite(): void;
   /** Log in; afterwards continue to the goal (home: a short welcome, create: table setup, invite: back to the page). */
   login(goal?: Goal): void;
   /** Create Table: log in first if needed, then the setup with its own confirmation. */
@@ -145,7 +144,6 @@ export function DialogsProvider({ children }: { children: ReactNode }) {
 
   const api: Dialogs = {
     rules: () => show({ k: "rules" }),
-    invite: () => show({ k: "invite" }),
     login: (g = "home") => {
       setGoal(null);
       if (session.status === "ready") return g === "create" ? show({ k: "setup" }) : show({ k: "account" });
@@ -220,7 +218,7 @@ export function DialogsProvider({ children }: { children: ReactNode }) {
       {children}
       <dialog
         ref={ref}
-        className={styles.dialog}
+        className={`${styles.dialog} ${view?.k === "rules" ? styles.reading : ""}`}
         aria-labelledby="dialog-title"
         onCancel={(e) => {
           e.preventDefault();
@@ -348,24 +346,6 @@ function Body({
       return <Setup ctx={ctx} />;
     case "rules":
       return <Rules close={close} />;
-    case "invite":
-      return (
-        <div>
-          <Orb id="item-envelope" />
-          <Title>Got an invitation?</Title>
-          <p className={styles.muted}>
-            Open the personal link your friend sent you. It takes you straight to your seat. Log in there to join.
-          </p>
-          <p className={styles.small}>
-            If your link has already been used, ask the host for a new one. Keep it private.
-          </p>
-          <div className={styles.methods}>
-            <button type="button" className={`${styles.btn} ${styles.primary}`} onClick={close}>
-              Got it
-            </button>
-          </div>
-        </div>
-      );
   }
 }
 
@@ -722,40 +702,12 @@ function Setup({ ctx }: { ctx: Ctx }) {
 }
 
 function Rules({ close }: { close: () => void }) {
-  const step = (img: string, title: string, copy: string) => (
-    <div className={styles.step}>
-      <Image src={art(img)} alt="" width={59} height={59} />
-      <div>
-        <strong>{title}</strong>
-        <p>{copy}</p>
-      </div>
-    </div>
-  );
   return (
     <div>
       <Title>How to play</Title>
-      {step(
-        "item-envelope",
-        "Invite two friends",
-        "Each friend gets a separate link. The game starts when all three have joined.",
-      )}
-      {step(
-        "item-clue-paper",
-        "Compare clues",
-        "You each get four private clues. Exactly one of the twelve is false. You can bluff in chat. Chat is not encrypted.",
-      )}
-      {step("item-magnifier", "Find the case", "Name the suspect, the tool and the room before time runs out.")}
-      <div className={styles.preview}>
-        <strong>Competition</strong>
-        <p>First correct accusation wins. A wrong one puts you out.</p>
-        <strong>Mole</strong>
-        <p>One player knows the case and tries to mislead the others. Two matching theories count as an accusation.</p>
+      <div className={styles.guide}>
+        <HowToPlayGuide />
       </div>
-      <p className={styles.small}>
-        <a className={styles.link} href="/how-to-play" target="_blank" rel="noopener noreferrer">
-          Read the full rules
-        </a>
-      </p>
       <div className={styles.methods}>
         <button type="button" className={`${styles.btn} ${styles.primary}`} onClick={close}>
           Got it

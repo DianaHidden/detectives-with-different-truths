@@ -1,0 +1,150 @@
+/* The "How to play" opening, ported from the design prototypes (direction 3, Stage). */
+.wrap {
+  --nav: 84px; /* the navigation island above, see site.module.css .navspace */
+  --hold: 75vh; /* how much scrolling the opening is held for */
+  /* everything inside is sized from the room the stage really has, so a short window never cuts the title or the tape */
+  --stage: max(calc(100svh - var(--nav)), 280px);
+  height: calc(var(--stage) + var(--hold));
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: var(--stage);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.stage h1 {
+  margin: 0;
+  font: 600 min(18vw, calc(var(--stage) * 0.2), 200px) / 0.86 var(--display);
+  letter-spacing: -0.055em;
+  color: var(--d-accent);
+  text-wrap: balance; /* one line as designed; wraps only if the reader widens letter or word spacing */
+  will-change: transform, opacity;
+}
+.scene {
+  position: relative;
+  height: min(calc(var(--stage) * 0.5), 62vw, 520px);
+  aspect-ratio: 1985 / 1439;
+  margin-top: calc(var(--stage) * -0.025);
+  flex: none;
+}
+.scene img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+.hidden img {
+  opacity: 0;
+}
+/* the cuts follow the gaps between the figures; the middle one overlaps its neighbours by a hair, so no seam shows */
+.left {
+  clip-path: polygon(
+    0 0,
+    30.5% 0,
+    30.5% 34%,
+    28% 37%,
+    28% 50%,
+    26.2% 54%,
+    25.8% 61%,
+    26.2% 72%,
+    27.5% 77%,
+    27.5% 100%,
+    0 100%
+  );
+}
+.right {
+  clip-path: polygon(
+    100% 0,
+    66% 0,
+    66% 29%,
+    64.6% 31%,
+    64.6% 42.5%,
+    68% 46%,
+    70.8% 54%,
+    70.8% 71.7%,
+    69% 76%,
+    69% 100%,
+    100% 100%
+  );
+}
+.middle {
+  clip-path: polygon(
+    30% 0,
+    66.5% 0,
+    66.5% 29%,
+    65.1% 31%,
+    65.1% 42.5%,
+    68.5% 46%,
+    71.3% 54%,
+    71.3% 71.7%,
+    69.5% 76%,
+    69.5% 100%,
+    27% 100%,
+    27% 77%,
+    25.7% 72%,
+    25.3% 61%,
+    25.7% 54%,
+    27.5% 50%,
+    27.5% 37%,
+    30% 34%
+  );
+}
+/* the tape is the floor: it sits clear of the shoes, and everything under it is white, so the figures sink behind it */
+.floor {
+  position: relative;
+  z-index: 2;
+  align-self: stretch;
+  margin-top: 12px;
+}
+.floor::after {
+  content: "";
+  position: absolute;
+  left: -30px;
+  right: -30px;
+  top: 60%;
+  height: 100vh;
+  background: #fff;
+  rotate: -1.2deg;
+  transform-origin: 50% 0;
+}
+.tape {
+  position: relative;
+  z-index: 1;
+  background: #ffc2d0;
+  rotate: -1.2deg;
+  margin: 0 -30px;
+  padding: 13px 0;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+}
+@media (max-width: 860px) {
+  .tape {
+    font-size: 12px;
+  }
+}
+@media (max-width: 580px) {
+  .wrap {
+    --nav: 68px;
+  }
+}
+/* no held scroll and no travelling figures for readers who asked for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .wrap {
+    height: auto;
+  }
+  .stage {
+    position: static;
+    height: auto;
+    padding: 26px 0 0;
+  }
+}

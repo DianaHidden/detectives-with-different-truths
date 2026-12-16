@@ -1,4 +1,4 @@
-/* Navigation island and dialogs, ported from internal reviewsdesign/09-landing/index.html (design 09). */
+/* Navigation island and dialogs, ported from the design prototypes (design 09). */
 
 .btn {
   border: 0;
@@ -87,6 +87,7 @@
 }
 .nav button,
 .nav a.navlink {
+  text-decoration: none;
   border: 0;
   background: none;
   font: inherit;
@@ -107,19 +108,9 @@
     background-color var(--timing);
 }
 .nav button:focus-visible,
-.nav a:focus-visible,
-.sleeve button:focus-visible,
-.sleeve a:focus-visible {
+.nav a:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 0;
-}
-.chev {
-  height: 13px;
-  width: 13px;
-  transition: transform 280ms var(--ease);
-}
-.nav button[aria-expanded="true"] .chev {
-  transform: rotate(180deg);
 }
 .nav .signin {
   margin-left: 14px;
@@ -128,82 +119,10 @@
   background: var(--d-accent);
   padding: 0 14px;
 }
-.nav .hamb {
-  display: none;
-}
-.sleeve {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  z-index: -1;
-  background: var(--d-night);
-  border-radius: 24px;
-  display: grid;
-  grid-template-rows: 0fr;
-  visibility: hidden;
-  transition:
-    grid-template-rows 0.3s var(--ease),
-    visibility 0s 0.3s;
-}
-.sleeve.open {
-  grid-template-rows: 1fr;
-  visibility: visible;
-  transition-delay: 0s;
-}
-.sleeve > div {
-  overflow: hidden;
-}
-.menu {
-  display: grid;
-  padding: 58px 14px 16px;
-  gap: 2px;
-  opacity: 0;
-  transform: translateY(-6px);
-  transition:
-    opacity 0.16s,
-    transform 0.22s var(--ease);
-}
-.open .menu {
-  opacity: 1;
-  transform: none;
-  transition-delay: 0.07s;
-}
-.menu button {
-  border: 0;
-  background: none;
-  font: inherit;
-  color: #e0dfe6;
-  cursor: pointer;
-  display: flex;
-  gap: 15px;
-  text-align: left;
-  align-items: center;
-  min-height: 54px;
-  padding: 9px 14px;
-  border-radius: 15px;
-  font-weight: 500;
-}
-.menu img {
-  width: 39px;
-  height: 42px;
-  object-fit: contain;
-}
-.menu small {
-  display: block;
-  color: #c3c2ce;
-  font-size: 14px;
-  font-weight: 400;
-  margin-top: 3px;
-}
-.onlyPhone {
-  display: none !important;
-}
 
 @media (hover: hover) and (pointer: fine) {
   .nav button:hover,
-  .nav a.navlink:hover,
-  .menu button:hover {
+  .nav a.navlink:hover {
     background: #ffffff12;
     color: #fff;
   }
@@ -237,20 +156,33 @@
   .logo {
     margin-right: auto;
   }
-  .nav .hamb {
-    display: flex;
-    width: 35px;
-    justify-content: center;
-    padding: 0;
+  .nav .signin {
+    margin-left: 4px;
+  }
+}
+
+/* the narrowest phones: the three entries still fit on one line, "Account" included */
+@media (max-width: 370px) {
+  .island {
+    max-width: calc(100% - 20px);
+  }
+  .nav {
+    gap: 0;
+    padding: 0 8px 0 11px;
+  }
+  .logo {
+    font-size: 16px;
+    gap: 5px;
+  }
+  .logo img {
+    width: 28px;
+    height: 28px;
+  }
+  .nav a.navlink {
+    padding: 0 7px;
   }
   .nav .signin {
-    margin-left: auto;
-  }
-  .desktop {
-    display: none !important;
-  }
-  .onlyPhone {
-    display: flex !important;
+    padding: 0 11px;
   }
 }
 
@@ -549,46 +481,44 @@
     display: none;
   }
 }
-.step {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 20px;
+/* the full rules inside the dialog: a wider sheet, set for reading */
+.reading {
+  width: min(600px, calc(100% - 26px));
+}
+.guide {
+  display: grid;
+  gap: 22px;
+  margin: 18px 0 26px;
   text-align: left;
 }
-.step img {
-  height: 59px;
-  width: 59px;
-  flex-shrink: 0;
-  object-fit: contain;
+.guide section {
+  gap: 0;
 }
-.step strong {
-  font-size: 17px;
+.guide h3 {
+  font: 600 19px/1.2 var(--display);
+  letter-spacing: -0.01em;
+  margin: 0 0 6px;
 }
-.step p {
+.guide h4 {
+  font: 600 15px/1.3 var(--font);
+  margin: 12px 0 4px;
+}
+.guide p,
+.guide li {
   font-size: 15px;
+  line-height: 1.55;
   color: var(--d-dim);
-  margin: 3px 0 0;
+  margin: 0;
 }
-.preview {
-  margin: 20px 0;
-  background: var(--d-paper);
-  padding: 18px;
-  border-radius: 16px;
-  text-align: left;
+.guide strong {
+  color: var(--d-ink);
 }
-.preview p {
-  margin: 6px 0 0;
+.guide ul {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
 }
-.preview p + strong {
-  display: block;
-  margin-top: 14px;
-}
-.link {
-  color: var(--d-deep);
-  font-weight: 500;
-}
-
 @media (max-width: 580px) {
   .box {
     padding: 16px 21px 22px;
@@ -600,14 +530,6 @@
     font-size: 16px;
     padding: 0 12px;
     min-height: 50px;
-  }
-  .step {
-    gap: 12px;
-    margin-top: 16px;
-  }
-  .step img {
-    width: 45px;
-    height: 48px;
   }
   .orb {
     width: 57px;
@@ -623,9 +545,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sleeve,
-  .menu,
-  .chev,
   .btn {
     transition: none !important;
   }

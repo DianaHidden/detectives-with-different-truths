@@ -6,7 +6,7 @@ import { Providers } from "./providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Detectives with different truths",
+  title: "Whodunit · Detectives with different truths",
   description: "A three-player deduction game on Zama FHEVM (Sepolia testnet).",
 };
 

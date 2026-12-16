@@ -1,6 +1,6 @@
 "use client";
 
-// The top bar of a table in play and of its results: brand, mode, the three detectives,
+// The top bar of a table in play and of its results (the design prototypes): brand, mode, the three detectives,
 // then whatever the screen adds (timer, help, chat). It replaces the site's navigation island on these screens.
 import Image from "next/image";
 import Link from "next/link";
@@ -36,7 +36,7 @@ export function DeskTop({
     <header className={styles.top} inert={inert}>
       <Link href="/" className={styles.brand}>
         <Image src="/assets/logo-mark.png" alt="" width={34} height={34} />
-        Detectives
+        Whodunit
       </Link>
       <span className={styles.mode}>{game.table.mode === Mode.Mole ? "Mole" : "Competition"}</span>
       <ul className={styles.people} aria-label="Detectives at this table">
