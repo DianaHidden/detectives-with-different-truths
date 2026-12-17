@@ -15,6 +15,7 @@ import { recallInvite, rememberInvite } from "@/game/invite-memory";
 import { sameAddress, seatImage, seatName } from "@/game/names";
 import { useTx, type TxState } from "@/hooks/useTx";
 
+import { DealTable, type DealPhase } from "./DealTable";
 import { DelegationNotice } from "./DelegationNotice";
 import { useDialogs } from "./site/dialogs";
 import styles from "./waiting.module.css";
@@ -26,8 +27,12 @@ export function WaitingRoom({
   fallbackMs = 40_000,
   recheckMs = 15_000,
   jitterMs = 1500,
+  dealt = false,
+  onDealt,
 }: {
   game: GameView;
+  dealt?: boolean; // the game has just started here: play the cards to the seats, then call onDealt
+  onDealt?: () => void;
   autoDelayMs?: number;
   fallbackMs?: number; // how long a player who is not the creator waits before dealing
   recheckMs?: number;
@@ -69,7 +74,7 @@ export function WaitingRoom({
 
   // Delegation recheck between all three seats before dealing (spec 003 req. 13).
   useEffect(() => {
-    if (!full || !amSeated) return;
+    if (!full || !amSeated || dealt) return;
     let live = true;
     const players = seats as readonly Address[];
     Promise.all(
@@ -95,6 +100,16 @@ export function WaitingRoom({
 
   const blocked = delegations === null || delegations.some((d) => d.active);
   const step = game.state === GameState.Drawing ? "draw" : game.state === GameState.CaseDrawn ? "seal" : null;
+  // What the table shows of the deal: public state only. A delegation still active holds the deck still.
+  const phase: DealPhase = dealt
+    ? "done"
+    : delegations !== null && delegations.some((d) => d.active)
+      ? "wait"
+      : step === "seal"
+        ? "seal"
+        : "draw";
+  const portraits = useRef<(HTMLElement | null)[]>([]);
+  const [landed, setLanded] = useState([0, 0, 0]); // cards that reached each seat
 
   // While dealing waits, look again regularly: a delegation may be revoked in another tab, and a deal attempt may
   // have failed on a passing RPC error.
@@ -110,7 +125,7 @@ export function WaitingRoom({
   // The creator's site deals; the others only if it has not after a while (research R6), each checking the chain
   // again right before sending, so nobody approves a transaction that would only lose a race.
   useEffect(() => {
-    if (!amSeated || step === null || blocked || leaving.current) return;
+    if (dealt || !amSeated || step === null || blocked || leaving.current) return; // dealt: the game has started
     // The fallback counts from when this step was first seen, so the periodic recheck never pushes it further
     //.
     // The random spread is chosen once per step too, so it is not drawn again on every recheck.
@@ -162,7 +177,7 @@ export function WaitingRoom({
   const leaveDialog = useRef<HTMLDialogElement>(null);
   const title = full ? "Everyone is here" : open === 2 ? "Waiting for two detectives" : "Waiting for one detective";
   const lead = full
-    ? blocked && delegations !== null
+    ? blocked && delegations !== null && !dealt
       ? "One thing to sort out before the cards are dealt."
       : "Dealing the cards. This takes a few seconds."
     : isCreator
@@ -181,8 +196,14 @@ export function WaitingRoom({
     if (leaveDialog.current?.open && leaveAsked.current !== me?.toLowerCase()) leaveDialog.current.close();
   }, [me]);
 
+  // once the game has started nobody can leave here: a confirmation still open closes
+  useEffect(() => {
+    if (dealt) leaveDialog.current?.close();
+  }, [dealt]);
+
   const leave = () => {
     leaveDialog.current?.close();
+    if (dealt) return;
     const asked = leaveAsked.current;
     if (me === undefined || asked !== me.toLowerCase()) return;
     leaving.current = true; // stops any automatic deal before it sends; a failed leave lets dealing resume
@@ -218,8 +239,20 @@ export function WaitingRoom({
                 style={{ "--order": order } as CSSProperties}
               >
                 {addr !== null ? (
-                  <span className={`${styles.portrait} ${i === 1 ? styles.seat1 : i === 2 ? styles.seat2 : ""}`}>
-                    <Image src={`/assets/${seatImage(i)}`} alt={seatName(i)} width={88} height={117} />
+                  <span className={styles.seatPicture}>
+                    <span
+                      ref={(el) => {
+                        portraits.current[i] = el;
+                      }}
+                      className={`${styles.portrait} ${i === 1 ? styles.seat1 : i === 2 ? styles.seat2 : ""}`}
+                    >
+                      <Image src={`/assets/${seatImage(i)}`} alt={seatName(i)} width={88} height={117} />
+                    </span>
+                    {landed[i] > 0 ? (
+                      <span key={landed[i]} className={styles.count} aria-hidden="true">
+                        {landed[i]}
+                      </span>
+                    ) : null}
                   </span>
                 ) : (
                   <span className={styles.hole}>
@@ -228,8 +261,16 @@ export function WaitingRoom({
                 )}
                 <span>
                   {addr !== null ? seatName(i) : `Seat ${i + 1}`}
-                  <small className={addr !== null && !mine ? styles.seated : undefined}>
-                    {mine ? `You · Seat ${i + 1}` : addr !== null ? "Seated" : "Not here yet"}
+                  <small className={addr !== null && (!mine || landed[i] === 4) ? styles.seated : undefined}>
+                    {landed[i] === 4
+                      ? mine
+                        ? "You · 4 clues"
+                        : "4 clues"
+                      : mine
+                        ? `You · Seat ${i + 1}`
+                        : addr !== null
+                          ? "Seated"
+                          : "Not here yet"}
                   </small>
                 </span>
               </li>
@@ -241,102 +282,111 @@ export function WaitingRoom({
       <section className={styles.floor}>
         <div className={styles.notch}>{full ? "All three seated" : `${open} of 3 seats open`}</div>
         <div className={styles.window}>
-          {game.state === GameState.None
-            ? links.map(({ seat, link }) => (
-                <div key={seat} className={styles.invite}>
-                  <span className={`${styles.portrait} ${styles.small} ${seat === 1 ? styles.seat1 : styles.seat2}`}>
-                    <Image src={`/assets/${seatImage(seat)}`} alt="" width={44} height={59} />
-                  </span>
-                  <div className={styles.who}>
-                    Invitation for {seatName(seat)}
-                    <small className={seats[seat] !== null ? styles.seated : undefined}>
-                      {seats[seat] !== null
-                        ? `${seatName(seat)} has joined`
-                        : isCreator
-                          ? `Seat ${seat + 1} · link works once`
-                          : `Seat ${seat + 1} · the host sends this link`}
-                    </small>
-                  </div>
-                  {isCreator && seats[seat] === null ? (
-                    <div className={styles.act}>
-                      {link !== null ? (
-                        <>
-                          <input
-                            className={manual === seat ? styles.linkField : "visually-hidden"}
-                            readOnly
-                            tabIndex={manual === seat ? 0 : -1}
-                            value={link}
-                            onFocus={(e) => e.target.select()}
-                            aria-label={`Invite link for seat ${seat + 1}`}
-                          />
-                          <button
-                            type="button"
-                            className={`${styles.btn} ${styles.primary}`}
-                            disabled={tx.state.busy !== null /* a link being replaced must not be copied */}
-                            onClick={async () => {
-                              // "Copied" only when it really was; otherwise show the link to copy by hand
-                              //.
-                              try {
-                                if (!navigator.clipboard) throw new Error("no clipboard");
-                                const keyAtClick = recallInvite(game.table.tableId, seat);
-                                await navigator.clipboard.writeText(link);
-                                // a link replaced meanwhile is not "Copied": the friend would get a dead one
-                                if (recallInvite(game.table.tableId, seat) !== keyAtClick) return;
-                                setManual((m) => (m === seat ? null : m));
-                                setCopied(seat);
-                                setTimeout(() => setCopied((c) => (c === seat ? null : c)), 1600);
-                              } catch {
-                                setManual(seat);
-                              }
-                            }}
-                          >
-                            <svg
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="1.8"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              aria-hidden="true"
-                            >
-                              <rect x="9" y="9" width="11" height="11" rx="2.5" />
-                              <path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15" />
-                            </svg>
-                            <span aria-live="polite">{copied === seat ? "Copied" : "Copy link"}</span>
-                          </button>
-                        </>
-                      ) : null}
-                      {manual === seat ? (
-                        <p role="alert" className={styles.manual}>
-                          Copying didn&apos;t work. Select the link and copy it by hand.
-                        </p>
-                      ) : null}
-                      <button
-                        type="button"
-                        className={link === null ? `${styles.btn} ${styles.primary}` : styles.flat}
-                        disabled={tx.state.busy !== null}
-                        aria-label={`New link for seat ${seat + 1}`}
-                        onClick={() =>
-                          tx.run("Making a new link…", async () => {
-                            const k = newInviteKey();
-                            await adapter.reissueInvite(game.table.tableId, seat, k.signer);
-                            rememberInvite(game.table.tableId, seat, k.key);
-                            setCopied(null);
-                            setManual(null);
-                            force((n) => n + 1);
-                          })
-                        }
-                      >
-                        {link === null ? "Make a link" : "New link"}
-                      </button>
-                    </div>
-                  ) : null}
+          {game.state === GameState.None ? (
+            links.map(({ seat, link }) => (
+              <div key={seat} className={styles.invite}>
+                <span className={`${styles.portrait} ${styles.small} ${seat === 1 ? styles.seat1 : styles.seat2}`}>
+                  <Image src={`/assets/${seatImage(seat)}`} alt="" width={44} height={59} />
+                </span>
+                <div className={styles.who}>
+                  Invitation for {seatName(seat)}
+                  <small className={seats[seat] !== null ? styles.seated : undefined}>
+                    {seats[seat] !== null
+                      ? `${seatName(seat)} has joined`
+                      : isCreator
+                        ? `Seat ${seat + 1} · link works once`
+                        : `Seat ${seat + 1} · the host sends this link`}
+                  </small>
                 </div>
-              ))
-            : null}
+                {isCreator && seats[seat] === null ? (
+                  <div className={styles.act}>
+                    {link !== null ? (
+                      <>
+                        <input
+                          className={manual === seat ? styles.linkField : "visually-hidden"}
+                          readOnly
+                          tabIndex={manual === seat ? 0 : -1}
+                          value={link}
+                          onFocus={(e) => e.target.select()}
+                          aria-label={`Invite link for seat ${seat + 1}`}
+                        />
+                        <button
+                          type="button"
+                          className={`${styles.btn} ${styles.primary}`}
+                          disabled={tx.state.busy !== null /* a link being replaced must not be copied */}
+                          onClick={async () => {
+                            // "Copied" only when it really was; otherwise show the link to copy by hand
+                            //.
+                            try {
+                              if (!navigator.clipboard) throw new Error("no clipboard");
+                              const keyAtClick = recallInvite(game.table.tableId, seat);
+                              await navigator.clipboard.writeText(link);
+                              // a link replaced meanwhile is not "Copied": the friend would get a dead one
+                              if (recallInvite(game.table.tableId, seat) !== keyAtClick) return;
+                              setManual((m) => (m === seat ? null : m));
+                              setCopied(seat);
+                              setTimeout(() => setCopied((c) => (c === seat ? null : c)), 1600);
+                            } catch {
+                              setManual(seat);
+                            }
+                          }}
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <rect x="9" y="9" width="11" height="11" rx="2.5" />
+                            <path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15" />
+                          </svg>
+                          <span aria-live="polite">{copied === seat ? "Copied" : "Copy link"}</span>
+                        </button>
+                      </>
+                    ) : null}
+                    {manual === seat ? (
+                      <p role="alert" className={styles.manual}>
+                        Copying didn&apos;t work. Select the link and copy it by hand.
+                      </p>
+                    ) : null}
+                    <button
+                      type="button"
+                      className={link === null ? `${styles.btn} ${styles.primary}` : styles.flat}
+                      disabled={tx.state.busy !== null}
+                      aria-label={`New link for seat ${seat + 1}`}
+                      onClick={() =>
+                        tx.run("Making a new link…", async () => {
+                          const k = newInviteKey();
+                          await adapter.reissueInvite(game.table.tableId, seat, k.signer);
+                          rememberInvite(game.table.tableId, seat, k.key);
+                          setCopied(null);
+                          setManual(null);
+                          force((n) => n + 1);
+                        })
+                      }
+                    >
+                      {link === null ? "Make a link" : "New link"}
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            ))
+          ) : (
+            <DealTable
+              phase={phase}
+              seated={amSeated}
+              mole={mole}
+              portraits={portraits}
+              onLand={(seat) => setLanded((n) => n.map((k, j) => (j === seat ? Math.min(4, k + 1) : k)))}
+              onDealt={() => onDealt?.()}
+            />
+          )}
 
           <div className={styles.notice}>
-            {full && delegations !== null ? (
+            {full && delegations !== null && !dealt ? (
               <DelegationNotice
                 delegations={delegations}
                 me={me}
@@ -347,7 +397,10 @@ export function WaitingRoom({
               />
             ) : null}
             <TxStatus state={tx.state} />
-            {deal.key === dealKey ? <TxStatus state={deal} /> : null}
+            {/* the table above tells the deal for everyone; here only a failed attempt is shown */}
+            {deal.key === dealKey && deal.error !== null ? (
+              <TxStatus state={{ busy: null, error: deal.error }} />
+            ) : null}
           </div>
 
           <div className={styles.bar}>

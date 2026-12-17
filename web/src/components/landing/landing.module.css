@@ -262,13 +262,7 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font: 700 21px var(--display);
-  letter-spacing: -0.45px;
-}
-.brand img {
-  width: 36px;
-  height: 36px;
+  font-size: 24px;
 }
 .people {
   display: flex;
@@ -386,13 +380,8 @@
     height: 56px;
   }
   .brand {
-    font-size: 18px;
-    gap: 3px;
+    font-size: 21px;
     margin-right: 3px;
-  }
-  .brand img {
-    width: 29px;
-    height: 32px;
   }
   .people .portrait {
     width: 29px;
@@ -421,7 +410,7 @@
     padding: 0 8px;
   }
   .brand {
-    font-size: 16px;
+    font-size: 19px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

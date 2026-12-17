@@ -148,7 +148,7 @@ function TableChat({
     if (shown && !wasShown.current) {
       const el = list.current;
       if (el !== null && atEnd.current) el.scrollTop = el.scrollHeight;
-      if (matchMedia("(max-width: 820px)").matches) foldButton.current?.focus({ preventScroll: true });
+      foldButton.current?.focus({ preventScroll: true }); // the chat opens over the desk: the keyboard goes with it
     }
     wasShown.current = shown;
   }, [shown]);

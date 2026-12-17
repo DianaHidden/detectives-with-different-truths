@@ -208,7 +208,7 @@ describe("Competition accusation panel (spec 003 req. 17)", () => {
   });
 });
 
-describe("Your theory", () => {
+describe("Your theory (the design prototypes)", () => {
   it("passes only after its own confirmation, and keeps the draft for the next round", async () => {
     const user = userEvent.setup();
     const id = await dealt(Mode.Mole);
@@ -318,22 +318,38 @@ describe("leaks (spec 003 req. 19)", () => {
   });
 });
 
-describe("Detective Desk", () => {
-  it("shows the narrator's intro in the chat and folds the chat behind a button with an unread count", async () => {
+describe("Detective Desk (the design prototypes)", () => {
+  it("opens the chat from its bubble with the narrator's intro, closes it again and counts what arrives meanwhile", async () => {
     const user = userEvent.setup();
     const id = await dealt(Mode.Mole);
     const bob = stubServices(store, "Bob");
     renderWith(bob, <GameScreen game={(await bob.adapter.getGame(id))!} />);
+    // the narrator's intro is the first news at the table: the bubble already counts it
+    const bubble = await screen.findByRole("button", { name: /^Table chat, \d+ unread$/ });
+    await user.click(bubble);
     expect(await screen.findByText(/mole/i, { selector: "li" })).toHaveTextContent(/minutes/);
+    expect(screen.getByRole("button", { name: "Fold chat" })).toHaveFocus();
     await user.click(screen.getByRole("button", { name: "Fold chat" }));
-    const reopen = screen.getByRole("button", { name: /table chat/i });
-    expect(reopen).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Table chat" })).toHaveFocus();
     const alice = stubServices(store, "Alice");
     const room = await alice.chat.join(id, alice.auth.getSession().address!);
     await room.send("anyone there?");
-    expect(await screen.findByLabelText("1 unread")).toBeInTheDocument();
-    await user.click(reopen);
+    expect(await screen.findByRole("button", { name: "Table chat, 1 unread" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Table chat, 1 unread" }));
     expect(screen.getByText("anyone there?")).toBeVisible();
-    expect(screen.queryByLabelText(/unread/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Table chat" })).toBeInTheDocument();
+  });
+
+  it("opens the theory from the case folder and closes it with Escape", async () => {
+    const user = userEvent.setup();
+    const id = await dealt(Mode.Mole);
+    const bob = stubServices(store, "Bob");
+    renderWith(bob, <GameScreen game={(await bob.adapter.getGame(id))!} />);
+    const folder = screen.getByRole("button", { name: /^Your theory\./ });
+    await user.click(folder);
+    expect(screen.getByRole("button", { name: "Close your theory" })).toHaveFocus();
+    expect(screen.getByRole("heading", { name: "Accusation rounds" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(folder).toHaveFocus();
   });
 });

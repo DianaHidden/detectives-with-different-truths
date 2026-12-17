@@ -13,6 +13,7 @@ import { seatImage, seatName } from "@/game/names";
 
 import styles from "./desk.module.css";
 import { useDialogs } from "./site/dialogs";
+import { Wordmark } from "./site/Wordmark";
 
 export function DeskTop({
   game,
@@ -35,8 +36,7 @@ export function DeskTop({
   return (
     <header className={styles.top} inert={inert}>
       <Link href="/" className={styles.brand}>
-        <Image src="/assets/logo-mark.png" alt="" width={34} height={34} />
-        Whodunit
+        <Wordmark />
       </Link>
       <span className={styles.mode}>{game.table.mode === Mode.Mole ? "Mole" : "Competition"}</span>
       <ul className={styles.people} aria-label="Detectives at this table">

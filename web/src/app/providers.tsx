@@ -43,6 +43,11 @@ async function createServices(): Promise<Services | null> {
       store,
       sender: () => auth.getSession().address ?? null,
       encryptor: stubEncryptor(store),
+      // Development only: "?latency=20000" makes every simulated transaction as slow as a busy Sepolia, to see the
+      // waiting states (the deal, rounds, accusations) as players will.
+      latencyMs:
+        Number(typeof window === "undefined" ? 0 : new URLSearchParams(window.location.search).get("latency")) ||
+        undefined,
     });
     const chat = new StubChat(async (tableId, who) => {
       const g = await adapter.getGame(tableId);

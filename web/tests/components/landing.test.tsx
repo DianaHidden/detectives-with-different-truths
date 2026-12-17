@@ -75,6 +75,7 @@ describe("landing (design 09)", () => {
     renderWith(stubServices(new StubStore(), null), <SiteNav />);
     const nav = screen.getByRole("navigation", { name: "Main" });
     expect(nav).toHaveTextContent("Whodunit");
+    expect(nav.querySelector("a")).toHaveAccessibleName("Whodunit"); // the drawn letters around the glass are decoration
     expect(screen.getByRole("link", { name: "How to play" })).toHaveAttribute("href", "/how-to-play");
     expect(nav.querySelectorAll("a, button")).toHaveLength(3); // the name, the rules, Log in: no invites entry
   });

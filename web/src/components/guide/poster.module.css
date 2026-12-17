@@ -214,7 +214,6 @@
 .hands {
   display: grid;
   gap: 12px;
-  position: relative;
 }
 .hand {
   display: flex;
@@ -260,19 +259,22 @@
 .cards i:nth-child(even) {
   rotate: 2deg;
 }
+/* the stamp sits on the board's lower right corner, half on it and half on the page, clear of every card
+   (owner's pick, 2026-12-17) */
 .stamp {
   position: absolute;
-  right: -6px;
-  top: 50%;
-  translate: 0 -50%;
-  rotate: -9deg;
+  z-index: 1;
+  right: -46px;
+  top: calc(100% - 18px); /* anchored to the board's bottom, so larger text grows it downwards, away from the cards */
+  rotate: -8deg;
+  white-space: nowrap;
   border: 3px solid var(--d-accent);
   color: var(--d-accent);
   border-radius: 12px;
   padding: 8px 12px;
   font: 600 15px/1.1 var(--display);
   text-align: center;
-  background: #fff8;
+  background: #fff;
   animation: stamp 300ms var(--ease) 380ms backwards;
 }
 .stamp small {
@@ -592,6 +594,13 @@
   display: block;
 }
 
+/* below this width the board reaches the column's edge: the stamp tucks under the corner instead of past it */
+@media (max-width: 1240px) {
+  .stamp {
+    right: -14px;
+    top: calc(100% - 10px);
+  }
+}
 @media (max-width: 860px) {
   .body {
     grid-template-columns: 1fr;
@@ -647,9 +656,7 @@
     font-size: 12px;
   }
   .stamp {
-    position: static;
-    translate: none;
-    justify-self: start;
+    right: 6px;
   }
   .lead {
     font-size: 20px;

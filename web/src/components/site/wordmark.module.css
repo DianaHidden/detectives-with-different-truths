@@ -1,0 +1,34 @@
+/* "Whodunit" with the logo's magnifier for its first "o". The size comes from the place that uses it. */
+.wordmark {
+  position: relative; /* holds the hidden plain word */
+  display: inline-block;
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  white-space: nowrap;
+}
+/* selecting and copying takes the plain word, not the letters around the picture */
+.wordmark > [aria-hidden] {
+  user-select: none;
+}
+/* the ring sits where the "o" would, the handle drops below the line like a tail */
+.lens {
+  display: inline-block;
+  height: 1.08em;
+  width: auto;
+  vertical-align: -0.5em;
+  margin: 0 -0.04em 0 -0.02em;
+}
+.plainO {
+  display: none;
+}
+/* when the system forces its own colours, the drawn glass cannot follow them: the plain letter stands in */
+@media (forced-colors: active) {
+  .lens {
+    display: none;
+  }
+  .plainO {
+    display: inline;
+  }
+}

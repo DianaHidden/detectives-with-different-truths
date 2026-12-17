@@ -1,4 +1,4 @@
-/* Waiting room, "Round table" direction: the landing's composition without the nav. */
+/* Waiting room, "Round table" direction (the design prototypes): the landing's composition without the nav. */
 .page {
   font-family: var(--font);
   color: var(--d-ink);
@@ -101,6 +101,37 @@
   object-position: 50% 12%;
   transform: scale(1.72);
   transform-origin: 50% 17%;
+}
+/* the portrait and the count of cards dealt to it (the design prototypes) */
+.seatPicture {
+  position: relative;
+  display: block;
+}
+.count {
+  position: absolute;
+  right: -6px;
+  top: -4px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 13px;
+  background: var(--d-accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 26px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 3px #fff;
+  animation: bump 0.3s var(--ease);
+}
+@keyframes bump {
+  from {
+    transform: scale(0.7);
+  }
+  40% {
+    transform: scale(1.2);
+  }
 }
 .seat1 {
   background: #f9eac5;
@@ -356,6 +387,7 @@
 @media (prefers-reduced-motion: reduce) {
   .portrait,
   .hole,
+  .count,
   .dialog[open] {
     animation: none !important;
   }

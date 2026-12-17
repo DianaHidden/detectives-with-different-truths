@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 
 import { useDialogs } from "@/components/site/dialogs";
+import { Wordmark } from "@/components/site/Wordmark";
 
 import styles from "./landing.module.css";
 import { Replay } from "./Replay";
@@ -250,8 +251,7 @@ function Tour({ tablist, reduced }: { tablist: React.RefObject<HTMLDivElement | 
       <div className={styles.window}>
         <div className={styles.previewHead}>
           <span className={styles.brand}>
-            <Image src="/assets/logo-mark.png" alt="" width={36} height={36} />
-            Whodunit
+            <Wordmark />
           </span>
           <div className={styles.people} aria-label="Lea, Max and Kai">
             <Face id="lea" />

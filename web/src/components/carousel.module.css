@@ -1,0 +1,140 @@
+/* One big clue card at a time, its neighbours peeking in (the desk's "Spotlight", owner 2026-12-17). */
+.carousel {
+  position: relative;
+  display: grid;
+  gap: 14px;
+}
+.viewport {
+  overflow: hidden;
+  touch-action: pan-y;
+  padding: 6px 0 22px; /* room for the card's shadow */
+  container-type: inline-size;
+}
+.track {
+  display: flex;
+  align-items: stretch;
+  will-change: transform;
+}
+.track[data-animate="true"] {
+  transition: transform 420ms var(--ease);
+}
+.slide {
+  flex: 0 0 min(640px, 86cqw);
+  padding: 0 12px;
+  display: flex;
+  perspective: 1400px; /* the card's own unsealing flip */
+  transition:
+    opacity 300ms var(--ease),
+    transform 420ms var(--ease);
+}
+.slide > * {
+  flex: 1;
+  min-width: 0;
+}
+.slide:not(.current) {
+  opacity: 0.45;
+  transform: scale(0.93);
+}
+.slide:focus-visible {
+  outline: none;
+}
+.slide:focus-visible > * {
+  outline: 3px solid var(--d-ink);
+  outline-offset: 4px;
+  border-radius: 28px;
+}
+.arrow {
+  position: absolute;
+  top: calc(50% - 22px);
+  translate: 0 -50%;
+  z-index: 2;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 0;
+  background: #fff;
+  box-shadow:
+    0 1px 0 #00000010,
+    0 8px 22px #6b3a2a22;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ease),
+    opacity 150ms ease;
+}
+.arrow:active {
+  transform: scale(0.94);
+}
+.arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.arrow svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--d-ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.prev {
+  left: max(16px, calc(50% - 400px));
+}
+.next {
+  right: max(16px, calc(50% - 400px));
+}
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.dots button {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  transition: width 240ms var(--ease);
+}
+.dots button::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  top: 7px;
+  height: 10px;
+  border-radius: 5px;
+  background: #8f8e98;
+  transition: background-color 200ms;
+}
+.dots button[aria-current] {
+  width: 44px;
+}
+.dots button[aria-current]::before {
+  background: var(--d-accent);
+}
+.arrow:focus-visible,
+.dots button:focus-visible {
+  outline: 3px solid var(--d-ink);
+  outline-offset: 2px;
+}
+@media (max-width: 700px) {
+  .arrow {
+    display: none; /* a swipe or the dots on a phone */
+  }
+  .slide {
+    padding: 0 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track[data-animate="true"],
+  .slide,
+  .arrow,
+  .dots button {
+    transition: none;
+  }
+}

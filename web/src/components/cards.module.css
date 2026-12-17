@@ -26,6 +26,8 @@
   color: var(--d-dim);
 }
 .foot button {
+  flex: none;
+  white-space: nowrap;
   border: 0;
   background: none;
   font: inherit;
@@ -234,6 +236,97 @@
 .doubted .stamp {
   opacity: 1;
   transform: rotate(8deg) scale(1);
+}
+/* On the desk the note under the cards and the role card line up with the big card, not with the whole screen. */
+.desk .foot,
+.desk > section {
+  width: min(616px, calc(100% - 40px));
+  margin-inline: auto;
+}
+/* The desk's single big card (Spotlight, owner 2026-12-17): the two candidates side by side on top, the story below. */
+.large {
+  min-height: 0;
+  height: 100%;
+  border-radius: 28px;
+}
+.large .back,
+.large .front {
+  border-radius: 28px;
+}
+.large .back {
+  gap: 14px;
+}
+.large .back img {
+  width: 120px;
+  height: 120px;
+}
+.large .back span {
+  font-size: 18px;
+}
+.large .front {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  box-shadow:
+    0 1px 0 #00000008,
+    0 18px 50px #6b3a2a1f;
+}
+.large .pair {
+  flex-direction: row;
+  gap: 4%;
+  border-radius: 0;
+  padding: 26px 22px 18px;
+}
+.large .candidate {
+  flex: 0 1 44%;
+  align-items: center;
+  justify-content: center;
+}
+.large .pair {
+  position: relative;
+}
+/* "or" sits exactly between the two pictures, so both keep the same width */
+.large .candidate i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  font-size: 15px;
+  font-weight: 600;
+}
+.large .candidate img {
+  flex: none;
+  width: min(100%, 220px, 24vh); /* short windows keep the whole card above the folder */
+  max-height: 220px;
+  aspect-ratio: 1;
+}
+.large .body {
+  padding: 20px 26px 22px;
+  gap: 8px;
+}
+.large .title {
+  font-size: clamp(22px, 2.4vw, 30px);
+}
+.large .story {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.large .names {
+  margin-top: auto;
+  font-size: 15.5px;
+}
+@container (max-width: 520px) {
+  .large .pair {
+    padding: 18px 12px 12px;
+  }
+  .large .body {
+    padding: 14px 18px 16px;
+  }
+  .large .story {
+    font-size: 15px;
+  }
 }
 @media (hover: hover) and (pointer: fine) {
   .back:hover {

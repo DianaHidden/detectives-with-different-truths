@@ -22,6 +22,7 @@ export function ClueCard({
   onOpen,
   mark = null,
   onMark,
+  large = false,
 }: {
   clue: MyClue;
   index: number;
@@ -30,6 +31,8 @@ export function ClueCard({
   onOpen?: () => void;
   mark?: ClueMark | null;
   onMark?: (mark: ClueMark | null) => void;
+  /** The big single-card layout of the desk carousel: pictures on top, the story below. */
+  large?: boolean;
 }) {
   const items = categoryItems(clue.category);
   const images = usePrivateImages(); // local copies only: no request may depend on the mask
@@ -38,7 +41,7 @@ export function ClueCard({
   const seal = images?.get(ROLE_IMAGES.mole);
   return (
     <article
-      className={`${styles.flip} ${open ? styles.open : ""} ${mark === "doubt" ? styles.doubted : ""}`}
+      className={`${styles.flip} ${open ? styles.open : ""} ${mark === "doubt" ? styles.doubted : ""} ${large ? styles.large : ""}`}
       aria-label={`Clue ${index + 1}`}
     >
       <button

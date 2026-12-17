@@ -10,6 +10,7 @@ import type { MyCards as Cards } from "@/chain/types";
 
 import cardStyles from "./cards.module.css";
 import { ClueCard, type ClueMark } from "./ClueCard";
+import { ClueCarousel } from "./ClueCarousel";
 import styles from "./game.module.css";
 import { loadPrivateImages } from "./private-images";
 import { RoleCard } from "./RoleCard";
@@ -79,12 +80,15 @@ export function MyCardsView({
   error,
   falseSlot,
   owner,
+  carousel = false,
 }: {
   cards: Cards | null;
   error: string | null;
   falseSlot?: number | null;
   /** The cards' owner key (useMyCards); without it the cards are simply shown open. */
   owner?: string | null;
+  /** The desk: one big card at a time instead of the grid of four. */
+  carousel?: boolean;
 }) {
   const { memory, update } = useCardMemory(owner);
   const revealed = falseSlot != null;
@@ -94,6 +98,14 @@ export function MyCardsView({
       <p role="alert" className="accent-text">
         {error}
       </p>
+    );
+  if (cards === null && carousel)
+    return (
+      <div className={styles.loadingCard}>
+        {/* the same back for every card and every player: no secret picks it */}
+        <Image src="/assets/card-back.png" alt="" width={160} height={160} className={styles.cardBackImage} />
+        <Spinner label="Decrypting your clues on this device…" />
+      </div>
     );
   if (cards === null)
     return (
@@ -109,15 +121,17 @@ export function MyCardsView({
     );
   const sealed = sealing ? cards.clues.filter((c) => !memory.open.includes(c.slot)) : [];
   return (
-    <div className="stack">
-      {cards.roleCard !== null ? <RoleCard card={cards.roleCard} /> : null}
+    <div className={`stack ${carousel ? cardStyles.desk : ""}`}>
+      {/* on the desk the role card waits under the clues, so the big card keeps the top of the screen */}
+      {cards.roleCard !== null && !carousel ? <RoleCard card={cards.roleCard} /> : null}
       <div className={cardStyles.deck}>
-        <div className={cardStyles.grid}>
+        <Deck carousel={carousel}>
           {cards.clues.map((c, i) => (
             <ClueCard
               key={c.slot}
               clue={c}
               index={i}
+              large={carousel}
               truth={falseSlot == null ? null : c.slot !== falseSlot}
               open={!sealing || memory.open.includes(c.slot)}
               onOpen={() => update({ ...memory, open: [...memory.open, c.slot] })}
@@ -134,7 +148,7 @@ export function MyCardsView({
               }
             />
           ))}
-        </div>
+        </Deck>
         {sealing ? (
           <div className={cardStyles.foot}>
             <span>Marks stay on this device. Nobody else sees them.</span>
@@ -146,6 +160,12 @@ export function MyCardsView({
           </div>
         ) : null}
       </div>
+      {cards.roleCard !== null && carousel ? <RoleCard card={cards.roleCard} /> : null}
     </div>
   );
+}
+
+function Deck({ carousel, children }: { carousel: boolean; children: React.ReactNode }) {
+  if (carousel) return <ClueCarousel label="Your clues">{children}</ClueCarousel>;
+  return <div className={cardStyles.grid}>{children}</div>;
 }

@@ -155,3 +155,18 @@
 .dotOn {
   background: var(--coral);
 }
+/* the desk's single card while the clues are being decrypted on this device */
+.loadingCard {
+  width: min(616px, 100%);
+  min-height: min(520px, 60vh);
+  margin: 6px auto 22px;
+  border-radius: 28px;
+  background: #fdf6f2;
+  border: 1px dashed #e4c9bf;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+}

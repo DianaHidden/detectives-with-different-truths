@@ -19,17 +19,57 @@
 }
 .stage h1 {
   margin: 0;
-  font: 600 min(18vw, calc(var(--stage) * 0.2), 200px) / 0.86 var(--display);
+  font: 600 min(14.5vw, calc(var(--stage) * 0.2), 200px) / 0.86 var(--display);
   letter-spacing: -0.055em;
   color: var(--d-accent);
   text-wrap: balance; /* one line as designed; wraps only if the reader widens letter or word spacing */
   will-change: transform, opacity;
 }
+/* The title is a quotation (owner's pick, 2026-12-16): big outlined marks, like the chapter numbers below. They hang
+   outside the words, so the words stay centred over the picture, and they are decoration: readers hear the title. */
+.stage h1 {
+  position: relative;
+  max-width: calc(100% - 1.2em); /* room for the two marks even when the reader widens the letters */
+}
+.stage h1::before,
+.stage h1::after {
+  position: absolute;
+  top: -0.12em;
+  font-size: 1.25em;
+  color: transparent;
+  -webkit-text-stroke: 2.5px #ffc2d0;
+}
+.stage h1::before {
+  content: "\201C";
+  content: "\201C" / "";
+  right: 100%;
+  margin-right: 0.03em;
+}
+.stage h1::after {
+  content: "\201D";
+  content: "\201D" / "";
+  left: 100%;
+  margin-left: 0.05em;
+}
+@media (max-width: 600px) {
+  .stage h1::before,
+  .stage h1::after {
+    -webkit-text-stroke-width: 1.8px;
+  }
+}
+@media (forced-colors: active) {
+  .stage h1::before,
+  .stage h1::after {
+    color: CanvasText;
+    -webkit-text-stroke: 0;
+  }
+}
 .scene {
   position: relative;
-  height: min(calc(var(--stage) * 0.5), 62vw, 520px);
+  height: min(calc(var(--stage) * 0.45), 62vw, 520px);
   aspect-ratio: 1985 / 1439;
-  margin-top: calc(var(--stage) * -0.025);
+  /* the title stands clear of the cap (owner, 2026-12-16) */
+  margin-top: calc(var(--stage) * 0.035);
   flex: none;
 }
 .scene img {

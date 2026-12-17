@@ -73,17 +73,10 @@
 .logo {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font: 700 18px var(--display);
-  letter-spacing: -0.45px;
+  font-size: 21px;
   margin-right: 13px;
   color: #fff;
   text-decoration: none;
-}
-.logo img {
-  width: 32px;
-  height: 32px;
-  margin: -2px 0;
 }
 .nav button,
 .nav a.navlink {
@@ -171,12 +164,7 @@
     padding: 0 8px 0 11px;
   }
   .logo {
-    font-size: 16px;
-    gap: 5px;
-  }
-  .logo img {
-    width: 28px;
-    height: 28px;
+    font-size: 18px;
   }
   .nav a.navlink {
     padding: 0 7px;

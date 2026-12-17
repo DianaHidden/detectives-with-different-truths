@@ -34,6 +34,10 @@ async function join(context: BrowserContext, name: string, link: string, seat: n
   return page;
 }
 
+/** The desk keeps the chat and the theory in panels (Spotlight, owner 2026-12-17): open them the way a player does. */
+const openChat = (page: Page) => page.getByRole("button", { name: /^Table chat/ }).click();
+const openTheory = (page: Page) => page.getByRole("button", { name: /^Your theory\./ }).click();
+
 /** Picks one option of the theory editor the way a player does: by its tile. */
 const pick = (page: Page, name: RegExp) => page.getByRole("dialog").locator("label").filter({ hasText: name }).click();
 
@@ -57,15 +61,20 @@ test("Mole: three tabs seat, deal, agree on the case, see the winner, chat, and 
   const other = players[(moleIndex + 2) % 3]!;
 
   // Chat, seen by the others; the notice is always there.
+  await openChat(alice);
   await alice.getByRole("textbox", { name: "Message" }).fill("I think it was the rope.");
   await alice.getByRole("button", { name: "Send" }).click();
+  await openChat(bob);
   await expect(bob.getByText("I think it was the rope.")).toBeVisible();
   await expect(bob.getByText("Chat is not encrypted. Do not share anything secret.")).toBeVisible();
 
   const dave = await as(context, "Dave (outsider)", url);
+  await openChat(dave);
   await expect(dave.getByText(/only the three players at this table/i)).toBeVisible();
   await expect(dave.getByRole("textbox", { name: "Message" })).toHaveCount(0);
 
+  for (const p of players) await p.keyboard.press("Escape"); // close any open chat
+  for (const p of players) await openTheory(p);
   await honest.getByRole("button", { name: "Open a round" }).click();
   for (const p of [players[moleIndex]!, honest]) {
     await expect(p.getByText("Round 1 is open", { exact: true })).toBeVisible(); // the panel; the narrator says so too
@@ -98,6 +107,8 @@ test("Competition: three tabs play to the end of the timer and see the reveal", 
   const carol = await join(context, "Carol", links[1]!, 3);
   for (const p of [alice, bob, carol]) await expect(p.getByRole("article")).toHaveCount(4, { timeout: 30_000 });
 
+  await openTheory(alice);
+  await openTheory(bob);
   await alice.getByRole("button", { name: "Build theory" }).click();
   await pick(alice, /^rose$/i);
   await pick(alice, /^ladder$/i);
@@ -111,6 +122,7 @@ test("Competition: three tabs play to the end of the timer and see the reveal", 
 
   const won = await bob.getByRole("heading", { level: 1, name: "Lea wins" }).isVisible();
   if (!won) {
+    await alice.keyboard.press("Escape"); // the open theory covers the page, the development controls included
     await alice.getByRole("button", { name: "+10 min" }).click();
     await alice.getByRole("button", { name: "+10 min" }).click();
     for (const p of [alice, bob, carol]) {
